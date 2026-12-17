@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animated ASCII Portrait</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
+
+  <div id="gallery-controls">
+    <span id="photo-counter">PHOTO 1 / 8</span>
+    <button id="next-photo" class="button" type="button">Next image →</button>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <!-- Put your own music.mp3 in this same folder. Autoplay + endless repeat. -->
+  <audio id="background-music" src="music.mp3" autoplay loop preload="auto"></audio>
+  <script>
+    (() => {
+      const music = document.getElementById("background-music");
+      if (!music) return;
+      music.loop = true;
+      const tryPlay = () => {
+        const result = music.play();
+        if (result && typeof result.catch === "function") {
+          result.catch(() => {
+            // Browsers may block sound autoplay until the visitor interacts.
+            const resume = () => {
+              music.play().catch(() => {});
+              window.removeEventListener("pointerdown", resume);
+              window.removeEventListener("keydown", resume);
+              window.removeEventListener("touchstart", resume);
+            };
+            window.addEventListener("pointerdown", resume, { once: true });
+            window.addEventListener("keydown", resume, { once: true });
+            window.addEventListener("touchstart", resume, { once: true });
+          });
+        }
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", tryPlay, { once: true });
+      } else {
+        tryPlay();
+      }
+    })();
+  </script>
+
+  <script src="portrait.js"></script>
+  <script src="gallery.js"></script>
+  <script src="animated-ascii.js"></script>
+</body>
+</html>
